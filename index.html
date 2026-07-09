@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ROLÊ · Revista Digital da Cultura Skate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Bebas+Neue&family=Bangers&family=Permanent+Marker&family=Barlow+Condensed:ital,wght@0,400;0,500;0,600;0,700;1,600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   ROLÊ — Revista Digital da Cultura Skate
+   Arquivo único: HTML + CSS + JS (flipbook).
+   Estética: anos 90 ousada e colorida / zine de rua.
+   ============================================================ */
+
+:root{
+  --ink:#111014;
+  --paper:#f6f0e2;
+  --pink:#ff2e7e;
+  --blue:#1f5cff;
+  --cyan:#12d8ff;
+  --yellow:#ffe000;
+  --lime:#b6ff2e;
+  --orange:#ff5a1f;
+  --purple:#7b2ff7;
+  --red:#ff2323;
+}
+
+*{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+
+html,body{ height:100%; }
+
+body{
+  font-family:"Barlow Condensed", "Arial Narrow", sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(circle at 20% 20%, #2a2730 0, transparent 40%),
+    radial-gradient(circle at 80% 80%, #23222b 0, transparent 45%),
+    repeating-linear-gradient(45deg, #16151a 0 8px, #191820 8px 16px);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  min-height:100vh;
+  overflow:hidden;
+  padding:10px;
+}
+
+/* ---------- Cabeçalho do leitor ---------- */
+.reader-top{
+  position:fixed; top:12px; left:0; right:0;
+  display:flex; align-items:center; justify-content:center; gap:14px;
+  z-index:60; pointer-events:none; flex-wrap:wrap;
+}
+.brand-chip{
+  font-family:"Anton",Impact,sans-serif; letter-spacing:2px;
+  color:#fff; font-size:15px; text-transform:uppercase;
+  background:var(--pink); padding:4px 12px; transform:rotate(-2deg);
+  box-shadow:3px 3px 0 #000;
+}
+.hint{
+  font-family:"Permanent Marker",cursive; color:var(--yellow);
+  font-size:14px; opacity:.9; transform:rotate(1deg);
+}
+
+/* ---------- Palco / escala responsiva ---------- */
+#stage-wrap{
+  flex:1; width:100%; display:flex; align-items:center; justify-content:center;
+}
+#stage{
+  transform-origin:center center;
+  transition:transform .2s ease;
+}
+
+/* ---------- Livro (spread de 2 páginas) ---------- */
+#book{
+  position:relative;
+  width:1000px; height:680px;
+  perspective:2600px;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.55), rgba(0,0,0,0) 12%, rgba(0,0,0,0) 88%, rgba(0,0,0,.55)),
+    repeating-linear-gradient(90deg,#0d0d10 0 3px,#141419 3px 6px);
+  box-shadow:0 40px 80px rgba(0,0,0,.6), inset 0 0 0 4px #000;
+}
+/* vinco central / lombada */
+#book::after{
+  content:""; position:absolute; top:0; bottom:0; left:50%; width:26px;
+  transform:translateX(-50%);
+  background:linear-gradient(90deg, rgba(0,0,0,.45), rgba(255,255,255,.06) 45%, rgba(0,0,0,.45));
+  z-index:0; pointer-events:none;
+}
+
+.leaf{
+  position:absolute; top:0; left:500px;
+  width:500px; height:680px;
+  transform-origin:left center;
+  transform-style:preserve-3d;
+  transition:transform 1.05s cubic-bezier(.32,.06,.28,1);
+}
+.leaf.flipped{ transform:rotateY(-180deg); }
+
+.face{
+  position:absolute; inset:0;
+  backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  overflow:hidden; cursor:pointer;
+  background:var(--paper);
+  box-shadow:inset 0 0 60px rgba(0,0,0,.08);
+}
+.face.back{ transform:rotateY(180deg); }
+/* sombra do vinco em cada face */
+.face.front::before, .face.back::before{
+  content:""; position:absolute; top:0; bottom:0; width:34px; z-index:5; pointer-events:none;
+}
+.face.front::before{ left:0; background:linear-gradient(90deg, rgba(0,0,0,.22), transparent); }
+.face.back::before{ right:0; background:linear-gradient(270deg, rgba(0,0,0,.22), transparent); }
+
+/* ---------- Página: grão / textura ---------- */
+.page{
+  position:absolute; inset:0; padding:30px 32px;
+  display:flex; flex-direction:column;
+  background-image:
+    radial-gradient(rgba(0,0,0,.05) 1px, transparent 1.4px);
+  background-size:5px 5px;
+}
+.page > *{ position:relative; z-index:2; }
+
+/* números de página */
+.folio{
+  position:absolute; bottom:12px; z-index:8; font-family:"Anton",sans-serif;
+  font-size:15px; color:#000; opacity:.5;
+}
+.face.front .folio{ right:16px; }
+.face.back  .folio{ left:16px; }
+.kicker-tab{
+  position:absolute; bottom:10px; z-index:8; font-family:"Bebas Neue",sans-serif;
+  letter-spacing:2px; font-size:13px; opacity:.6;
+}
+.face.front .kicker-tab{ left:16px; }
+.face.back  .kicker-tab{ right:16px; }
+
+/* ---------- Tipografia utilitária ---------- */
+.eyebrow{ font-family:"Bebas Neue",sans-serif; letter-spacing:4px; font-size:16px; }
+.huge{ font-family:"Anton",Impact,sans-serif; line-height:.92; text-transform:uppercase; }
+.slab{ font-family:"Archivo Black",sans-serif; text-transform:uppercase; }
+.marker{ font-family:"Permanent Marker",cursive; }
+.bang{ font-family:"Bangers",cursive; letter-spacing:1px; }
+p.body{ font-size:16.5px; line-height:1.32; margin-bottom:9px; }
+.tag{ display:inline-block; font-family:"Bebas Neue",sans-serif; letter-spacing:1px;
+      padding:2px 9px; font-size:14px; color:#fff; background:#000; transform:rotate(-1.5deg); }
+
+/* stickers */
+.sticker{
+  position:absolute; font-family:"Bangers",cursive; color:#000;
+  background:var(--yellow); padding:8px 12px; border:3px solid #000;
+  box-shadow:4px 4px 0 rgba(0,0,0,.4); z-index:9; text-align:center; line-height:.95;
+}
+
+/* código de barras */
+.barcode{ height:38px; width:120px; background:
+  repeating-linear-gradient(90deg,#000 0 2px,#fff 2px 4px,#000 4px 5px,#fff 5px 9px,#000 9px 11px,#fff 11px 12px); }
+
+/* halftone block (substitui foto) */
+.halftone{
+  background-color:var(--c,var(--blue));
+  background-image:radial-gradient(#000 28%, transparent 30%);
+  background-size:14px 14px;
+}
+
+hr.rule{ border:none; border-top:4px solid #000; margin:8px 0; }
+.dbl-rule{ border-top:3px solid #000; border-bottom:3px solid #000; height:7px; }
+
+/* =====================================================================
+   PÁGINA 1 — CAPA
+   ===================================================================== */
+.p-cover{ background:var(--yellow); padding:0; }
+.p-cover .cov-top{
+  background:#000; color:#fff; padding:8px 20px; display:flex;
+  justify-content:space-between; align-items:center; font-family:"Bebas Neue",sans-serif;
+  letter-spacing:2px; font-size:15px;
+}
+.p-cover .mast{
+  font-family:"Anton",Impact,sans-serif; font-size:138px; line-height:.96;
+  text-align:center; color:#000; margin:10px 0 2px;
+  -webkit-text-stroke:3px #000; letter-spacing:-3px;
+  text-shadow:7px 7px 0 var(--pink), 12px 12px 0 var(--blue);
+}
+.p-cover .mast span{ color:var(--yellow); }
+.p-cover .sub{
+  text-align:center; font-family:"Archivo Black",sans-serif; letter-spacing:3px;
+  font-size:15px; background:#000; color:var(--lime); padding:6px; margin:4px 18px 0;
+}
+.p-cover .makers{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:8px 18px 0; }
+.p-cover .makers .by{ line-height:1.05; }
+.p-cover .makers .by small{ display:block; font-family:"Bebas Neue",sans-serif; letter-spacing:3px; font-size:11px; color:#000; opacity:.75; }
+.p-cover .makers .by b{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:14.5px; color:#000; letter-spacing:.3px; text-transform:uppercase; }
+.p-cover .makers .turma{ flex:none; font-family:"Anton",sans-serif; font-size:17px; color:#fff; background:var(--pink);
+  border:2px solid #000; padding:3px 11px; transform:rotate(2deg); box-shadow:3px 3px 0 #000; white-space:nowrap; text-align:center; line-height:.9; }
+.p-cover .makers .turma small{ display:block; font-family:"Bebas Neue",sans-serif; font-size:9px; letter-spacing:2px; }
+.p-cover .cover-hero{
+  flex:1; margin:12px 18px; border:5px solid #000; position:relative;
+  background:linear-gradient(135deg,var(--pink),var(--purple));
+  overflow:hidden; display:flex; align-items:flex-end; justify-content:center;
+}
+.p-cover .cover-hero .ht{
+  position:absolute; inset:0; background-image:radial-gradient(rgba(0,0,0,.55) 30%, transparent 32%);
+  background-size:12px 12px; mix-blend-mode:multiply; opacity:.5;
+}
+.cover-callout{
+  position:absolute; background:#000; color:#fff; font-family:"Bebas Neue",sans-serif;
+  letter-spacing:1px; font-size:15px; padding:5px 9px; max-width:200px; line-height:1.02;
+}
+.cover-callout b{ color:var(--yellow); }
+.p-cover .foot{
+  display:flex; justify-content:space-between; align-items:center;
+  padding:8px 18px 14px; font-family:"Bebas Neue",sans-serif; letter-spacing:1px;
+}
+
+/* =====================================================================
+   PÁGINA 2 — SUMÁRIO + EDITORIAL
+   ===================================================================== */
+.p-index{ background:var(--paper); }
+.p-index .hd{ background:var(--blue); color:#fff; padding:10px 14px; margin:-30px -32px 12px; }
+.toc-row{ display:flex; align-items:baseline; gap:8px; padding:5px 0; border-bottom:2px dotted #000; }
+.toc-row .num{ font-family:"Anton",sans-serif; font-size:26px; color:var(--pink); min-width:44px; }
+.toc-row .ti{ font-family:"Archivo Black",sans-serif; font-size:15px; text-transform:uppercase; flex:1; }
+.toc-row .pg{ font-family:"Anton",sans-serif; font-size:20px; }
+.editorial{ margin-top:12px; background:#000; color:var(--paper); padding:14px; }
+.editorial h4{ font-family:"Bangers",cursive; color:var(--yellow); font-size:26px; letter-spacing:1px; }
+.editorial p{ font-size:14.5px; line-height:1.3; margin-top:6px; }
+.editorial .sign{ font-family:"Permanent Marker",cursive; color:var(--lime); margin-top:8px; font-size:16px; }
+
+/* =====================================================================
+   PÁGINA 3 — VIVÊNCIAS
+   ===================================================================== */
+.p-viv{ background:var(--orange); color:#111; }
+.p-viv .megatitle{ font-size:66px; color:#000; -webkit-text-stroke:2px #000;
+  text-shadow:5px 5px 0 var(--yellow); }
+.p-viv .lead{ font-family:"Archivo Black",sans-serif; font-size:16px; background:#000; color:#fff; padding:8px 10px; margin:8px 0; }
+.p-viv .cols{ columns:2; column-gap:16px; }
+.p-viv .cols p{ font-size:14.3px; line-height:1.32; margin-bottom:8px; }
+.p-viv .cols p::first-letter{ font-family:"Anton"; font-size:34px; color:var(--purple); float:left; line-height:.8; padding:2px 6px 0 0; }
+.pullquote{
+  font-family:"Bangers",cursive; font-size:30px; line-height:.98; color:#000;
+  background:var(--lime); border:4px solid #000; padding:12px; margin:10px 0;
+  box-shadow:6px 6px 0 rgba(0,0,0,.35); transform:rotate(-1deg); text-align:center;
+}
+
+/* =====================================================================
+   PÁGINA 4 — ESTILO DE VIDA
+   ===================================================================== */
+.p-life{ background:var(--cyan); }
+.p-life .megatitle{ font-size:58px; color:#000; text-shadow:4px 4px 0 var(--pink); }
+.life-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+.life-card{ background:#fff; border:3px solid #000; padding:10px; box-shadow:4px 4px 0 #000; }
+.life-card h5{ font-family:"Archivo Black",sans-serif; font-size:14px; text-transform:uppercase; background:#000; color:var(--cyan); display:inline-block; padding:2px 7px; margin-bottom:5px; }
+.life-card p{ font-size:13.6px; line-height:1.28; }
+.life-wide{ grid-column:1 / -1; background:var(--purple); color:#fff; }
+.life-wide h5{ background:var(--yellow); color:#000; }
+
+/* =====================================================================
+   PÁGINA 5 — CARACTERÍSTICAS / ANATOMIA
+   ===================================================================== */
+.p-anat{ background:var(--lime); }
+.p-anat .megatitle{ font-size:52px; color:#000; text-shadow:4px 4px 0 var(--blue); }
+.anat-wrap{ display:grid; grid-template-columns:1.15fr .85fr; gap:12px; margin-top:8px; flex:1; }
+.trait{ display:flex; gap:8px; align-items:flex-start; margin-bottom:9px; }
+.trait .b{ font-family:"Anton",sans-serif; color:#fff; background:#000; min-width:30px; height:30px; display:grid; place-items:center; font-size:16px; }
+.trait .t b{ font-family:"Archivo Black",sans-serif; font-size:14px; text-transform:uppercase; }
+.trait .t p{ font-size:13.4px; line-height:1.26; }
+.board-diagram{ background:#fff; border:3px solid #000; padding:8px; display:flex; flex-direction:column; align-items:center; box-shadow:5px 5px 0 #000; }
+.board-diagram h5{ font-family:"Bangers",cursive; font-size:20px; letter-spacing:1px; margin-bottom:2px; }
+.board-diagram .lbl{ font-family:"Bebas Neue",sans-serif; letter-spacing:1px; font-size:12.5px; }
+
+/* =====================================================================
+   PÁGINA 6 — ROUPAS / VISUAL
+   ===================================================================== */
+.p-fit{ background:var(--pink); color:#111; }
+.p-fit .megatitle{ font-size:56px; color:#fff; -webkit-text-stroke:2px #000; text-shadow:5px 5px 0 #000; }
+.fit-lead{ background:#000; color:var(--yellow); font-family:"Archivo Black",sans-serif; font-size:14px; padding:8px 10px; margin:8px 0; }
+.fit-grid{ display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+.fititem{ background:#fff; border:3px solid #000; padding:8px 10px; box-shadow:3px 3px 0 #000; }
+.fititem .n{ font-family:"Anton",sans-serif; color:var(--pink); font-size:22px; }
+.fititem b{ font-family:"Archivo Black",sans-serif; font-size:13px; text-transform:uppercase; display:block; }
+.fititem p{ font-size:13px; line-height:1.25; }
+.brands{ margin-top:9px; background:#000; color:#fff; padding:9px 10px; }
+.brands b{ color:var(--lime); font-family:"Bebas Neue",sans-serif; letter-spacing:2px; font-size:16px; }
+.brands span{ display:inline-block; border:2px solid #fff; padding:1px 7px; margin:3px 3px 0 0; font-family:"Bebas Neue",sans-serif; letter-spacing:1px; font-size:13px; }
+
+/* =====================================================================
+   PÁGINA 7 — MÚSICA
+   ===================================================================== */
+.p-music{ background:var(--purple); color:#fff; }
+.p-music .megatitle{ font-size:60px; color:var(--yellow); text-shadow:4px 4px 0 #000; }
+.p-music .intro{ font-size:15px; line-height:1.3; background:#000; padding:8px 10px; margin:8px 0; }
+.genre{ border-left:6px solid var(--yellow); padding:4px 0 4px 10px; margin-bottom:8px; }
+.genre b{ font-family:"Archivo Black",sans-serif; text-transform:uppercase; font-size:15px; color:var(--yellow); }
+.genre p{ font-size:13.4px; line-height:1.26; }
+.playlist{ background:#000; padding:10px; margin-top:6px; }
+.playlist h5{ font-family:"Bangers",cursive; color:var(--lime); font-size:22px; letter-spacing:1px; }
+.track{ display:flex; justify-content:space-between; font-family:"Bebas Neue",sans-serif; letter-spacing:.5px; font-size:14.5px; border-bottom:1px solid #444; padding:3px 0; }
+.track span:last-child{ color:var(--cyan); }
+
+/* =====================================================================
+   PÁGINA 8 — TERRITÓRIOS / ÁREAS URBANAS
+   ===================================================================== */
+.p-spot{ background:#111; color:#fff; }
+.p-spot .megatitle{ font-size:52px; color:var(--cyan); text-shadow:4px 4px 0 var(--pink); }
+.p-spot .sub{ font-family:"Permanent Marker",cursive; color:var(--yellow); font-size:16px; margin:2px 0 8px; }
+.spot-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.spotcard{ border:2px solid #fff; padding:7px 9px; background:#1b1b22; }
+.spotcard b{ font-family:"Archivo Black",sans-serif; text-transform:uppercase; font-size:13px; color:var(--cyan); display:block; }
+.spotcard p{ font-size:12.8px; line-height:1.24; color:#eee; }
+.legend{ margin-top:9px; background:var(--yellow); color:#000; padding:9px 10px; }
+.legend b{ font-family:"Bebas Neue",sans-serif; letter-spacing:2px; font-size:15px; }
+.legend .pin{ display:inline-block; margin:3px 5px 0 0; font-family:"Bebas Neue"; letter-spacing:1px; font-size:12.5px; background:#000; color:var(--yellow); padding:1px 7px; }
+
+/* =====================================================================
+   PÁGINA 9 — GÍRIAS
+   ===================================================================== */
+.p-slang{ background:var(--blue); color:#fff; }
+.p-slang .megatitle{ font-size:64px; color:var(--yellow); text-shadow:4px 4px 0 #000; }
+.p-slang .note{ font-family:"Permanent Marker",cursive; font-size:15px; margin:2px 0 8px; color:var(--cyan); }
+.dict{ columns:2; column-gap:16px; }
+.term{ break-inside:avoid; margin-bottom:8px; }
+.term b{ font-family:"Archivo Black",sans-serif; font-size:14px; color:var(--yellow); text-transform:uppercase; }
+.term i{ font-family:"Bebas Neue",sans-serif; letter-spacing:1px; font-style:normal; font-size:12px; color:var(--lime); }
+.term p{ font-size:13px; line-height:1.24; }
+
+/* =====================================================================
+   PÁGINA 10 — MANOBRAS (OLLIE)
+   ===================================================================== */
+.p-trick{ background:var(--yellow); }
+.p-trick .megatitle{ font-size:56px; color:#000; text-shadow:4px 4px 0 var(--pink); }
+.p-trick .lead{ font-family:"Archivo Black"; font-size:14px; background:#000; color:var(--yellow); padding:8px; margin:8px 0; }
+.steps{ display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+.step{ background:#fff; border:3px solid #000; padding:8px; box-shadow:3px 3px 0 #000; }
+.step .sn{ font-family:"Anton"; background:var(--pink); color:#fff; display:inline-block; padding:1px 9px; font-size:16px; }
+.step b{ font-family:"Archivo Black"; font-size:12.5px; text-transform:uppercase; display:block; margin-top:3px; }
+.step p{ font-size:12.5px; line-height:1.22; }
+.tricklist{ margin-top:8px; background:#000; color:#fff; padding:9px; }
+.tricklist b{ color:var(--lime); font-family:"Bebas Neue"; letter-spacing:2px; font-size:15px; }
+.tricklist span{ display:inline-block; border:2px solid var(--lime); padding:1px 7px; margin:3px 3px 0 0; font-family:"Bebas Neue"; letter-spacing:1px; font-size:12.5px; }
+
+/* =====================================================================
+   PÁGINA 11 — ENTREVISTA / COMUNIDADE
+   ===================================================================== */
+.p-int{ background:var(--red); color:#fff; }
+.p-int .megatitle{ font-size:58px; color:var(--yellow); text-shadow:4px 4px 0 #000; }
+.p-int .who{ background:#000; padding:8px 10px; margin:6px 0; font-family:"Bebas Neue"; letter-spacing:1px; font-size:14px; }
+.p-int .who b{ color:var(--yellow); font-size:18px; }
+.qa{ margin-bottom:8px; }
+.qa .q{ font-family:"Archivo Black"; font-size:13.5px; color:var(--yellow); }
+.qa .a{ font-size:14px; line-height:1.28; }
+.comm{ margin-top:8px; background:#fff; color:#000; border:3px solid #000; padding:9px; box-shadow:4px 4px 0 #000; }
+.comm h5{ font-family:"Bangers"; font-size:20px; letter-spacing:1px; }
+.comm p{ font-size:13px; line-height:1.26; }
+
+/* =====================================================================
+   PÁGINA 12 — CONTRACAPA
+   ===================================================================== */
+.p-back{ background:#000; color:#fff; padding:0; }
+.p-back .inner{ padding:30px 32px; flex:1; display:flex; flex-direction:column; }
+.p-back .manifesto{ font-family:"Anton"; font-size:46px; line-height:.95; text-transform:uppercase; color:#fff; }
+.p-back .manifesto span{ color:var(--pink); }
+.p-back .manifesto em{ color:var(--yellow); font-style:normal; }
+.p-back .credits{ margin-top:auto; border-top:3px solid #333; padding-top:10px; font-size:12.5px; line-height:1.4; color:#bbb; }
+.p-back .credits b{ color:var(--lime); font-family:"Bebas Neue"; letter-spacing:2px; }
+.p-back .cc-bottom{ display:flex; justify-content:space-between; align-items:flex-end; margin-top:10px; }
+.p-back .stamp{ font-family:"Bangers"; color:#000; background:var(--yellow); border:3px solid var(--yellow); padding:6px 10px; transform:rotate(-4deg); font-size:20px; }
+
+/* =====================================================================
+   NAVEGAÇÃO
+   ===================================================================== */
+.nav{
+  position:fixed; bottom:16px; left:0; right:0; z-index:70;
+  display:flex; align-items:center; justify-content:center; gap:14px; pointer-events:none;
+}
+.nav button{
+  pointer-events:all; cursor:pointer; font-family:"Anton",sans-serif; letter-spacing:1px;
+  font-size:16px; text-transform:uppercase; color:#000; background:var(--yellow);
+  border:3px solid #000; padding:8px 16px; box-shadow:4px 4px 0 #000; transition:transform .08s;
+}
+.nav button:hover{ transform:translate(-1px,-1px); }
+.nav button:active{ transform:translate(2px,2px); box-shadow:1px 1px 0 #000; }
+.nav button:disabled{ opacity:.35; cursor:not-allowed; box-shadow:2px 2px 0 #000; }
+.progress-wrap{ pointer-events:none; width:200px; }
+.progress-wrap .lab{ font-family:"Bebas Neue"; letter-spacing:2px; color:#fff; font-size:13px; text-align:center; margin-bottom:3px; }
+.progress{ height:10px; background:#000; border:2px solid #fff; }
+.progress > i{ display:block; height:100%; width:0; background:var(--pink); transition:width .4s; }
+
+/* =====================================================================
+   RESPONSIVO
+   ===================================================================== */
+@media (max-width:680px){
+  .hint{ display:none; }
+  .nav button{ font-size:14px; padding:7px 12px; }
+  .progress-wrap{ width:130px; }
+}
+</style>
+</head>
+<body>
+
+<div class="reader-top">
+  <span class="brand-chip">ROLÊ · Ed. 01</span>
+  <span class="hint">clique na página ou use ← → pra virar</span>
+</div>
+
+<div id="stage-wrap">
+  <div id="stage">
+    <div id="book" aria-label="Revista digital ROLÊ">
+
+      <!-- ================= LEAF 1 ================= -->
+      <div class="leaf">
+        <!-- FACE 1 · CAPA -->
+        <div class="face front">
+          <div class="page p-cover">
+            <div class="cov-top">
+              <span>EDIÇÃO 01 · JUL 2026</span>
+              <span>GERAÇÃO CONCRETO</span>
+              <span>R$ 0,00</span>
+            </div>
+            <h1 class="mast">RO<span>L</span>Ê</h1>
+            <div class="sub">A CULTURA DE RUA SOBRE 4 RODAS</div>
+            <div class="makers">
+              <span class="by"><small>UM LIVRO FEITO POR</small><b>João Vitor Lovato · Samuel Franco · Julia · Naiane</b></span>
+              <span class="turma"><small>TURMA</small>222</span>
+            </div>
+            <div class="cover-hero">
+              <div class="ht"></div>
+              <!-- skate gigante -->
+              <svg viewBox="0 0 420 240" width="86%" style="margin-bottom:-6px;filter:drop-shadow(6px 8px 0 rgba(0,0,0,.5))">
+                <g transform="rotate(-12 210 120)">
+                  <path d="M40 120 Q10 96 46 96 L374 96 Q410 96 380 120 Q392 132 366 132 L54 132 Q28 132 40 120 Z" fill="#111"/>
+                  <path d="M52 104 L368 104" stroke="#ffe000" stroke-width="3" stroke-dasharray="2 5"/>
+                  <rect x="96" y="132" width="14" height="16" fill="#bbb"/>
+                  <rect x="310" y="132" width="14" height="16" fill="#bbb"/>
+                  <circle cx="96" cy="160" r="15" fill="#ff2e7e" stroke="#000" stroke-width="3"/>
+                  <circle cx="132" cy="160" r="15" fill="#ff2e7e" stroke="#000" stroke-width="3"/>
+                  <circle cx="288" cy="160" r="15" fill="#12d8ff" stroke="#000" stroke-width="3"/>
+                  <circle cx="324" cy="160" r="15" fill="#12d8ff" stroke="#000" stroke-width="3"/>
+                </g>
+              </svg>
+              <div class="cover-callout" style="top:12px; left:12px; transform:rotate(-3deg)">VIVÊNCIAS<br><b>as cascas que viram cicatriz</b></div>
+              <div class="cover-callout" style="top:12px; right:12px; transform:rotate(3deg)">TERRITÓRIOS<br><b>os spots que viraram lenda</b></div>
+              <div class="cover-callout" style="bottom:14px; left:12px; transform:rotate(2deg)">O VISUAL<br><b>por que tênis surrado é troféu</b></div>
+            </div>
+            <div class="foot">
+              <span style="font-size:20px">Nº 01 · O SOM DO ROLÊ · GÍRIAS · MANOBRAS</span>
+              <span class="barcode"></span>
+            </div>
+            <div class="sticker" style="top:150px; right:22px; transform:rotate(9deg); background:var(--lime); font-size:16px">100%<br>RUA</div>
+          </div>
+          <span class="folio">01</span>
+        </div>
+
+        <!-- FACE 2 · SUMÁRIO + EDITORIAL -->
+        <div class="face back">
+          <div class="page p-index">
+            <div class="hd">
+              <div class="eyebrow" style="color:var(--yellow)">O QUE ROLA NESSA EDIÇÃO</div>
+              <div class="huge" style="font-size:44px">SUMÁRIO</div>
+            </div>
+            <div class="toc-row"><span class="num">01</span><span class="ti">Vivências — sangue, suor e lixa</span><span class="pg">03</span></div>
+            <div class="toc-row"><span class="num">02</span><span class="ti">Estilo de vida — o rolê não para</span><span class="pg">04</span></div>
+            <div class="toc-row"><span class="num">03</span><span class="ti">Anatomia do skatista &amp; do shape</span><span class="pg">05</span></div>
+            <div class="toc-row"><span class="num">04</span><span class="ti">Roupas — o uniforme não-oficial</span><span class="pg">06</span></div>
+            <div class="toc-row"><span class="num">05</span><span class="ti">Música — o som do rolê</span><span class="pg">07</span></div>
+            <div class="toc-row"><span class="num">06</span><span class="ti">Territórios — mapa da quebrada</span><span class="pg">08</span></div>
+            <div class="toc-row"><span class="num">07</span><span class="ti">Gírias — decifra o dialeto</span><span class="pg">09</span></div>
+            <div class="toc-row"><span class="num">08</span><span class="ti">Manobras — aprende o ollie</span><span class="pg">10</span></div>
+            <div class="toc-row"><span class="num">09</span><span class="ti">Papo reto &amp; comunidade</span><span class="pg">11</span></div>
+            <div class="editorial">
+              <h4>CARTA AO LEITOR</h4>
+              <p>Skate não é esporte, é lente. Depois que você pega num shape, a cidade nunca mais é a mesma: aquele banco vira obstáculo, aquela escada vira desafio, aquele corrimão vira convite. Esta edição não é sobre moda nem sobre pódio — é sobre a rua, a queda, a persistência e a irmandade que faz alguém tentar a mesma manobra cem vezes só pela sensação de acertar na cento e uma.</p>
+              <p class="sign">— A redação da ROLÊ</p>
+            </div>
+          </div>
+          <span class="folio">02</span>
+          <span class="kicker-tab">ROLÊ · SUMÁRIO</span>
+        </div>
+      </div>
+
+      <!-- ================= LEAF 2 ================= -->
+      <div class="leaf">
+        <!-- FACE 3 · VIVÊNCIAS -->
+        <div class="face front">
+          <div class="page p-viv">
+            <div class="eyebrow">VIVÊNCIAS · MATÉRIA DE CAPA</div>
+            <h2 class="huge megatitle">SANGUE,<br>SUOR<br>&amp; LIXA</h2>
+            <div class="lead">A primeira vez que você sobe numa pista o corpo inteiro grita "desce daí". O skate começa vencendo esse medo — e não para mais.</div>
+            <div class="cols">
+              <p>Todo skatista lembra do primeiro drop. O coração na boca, a borda parecendo um abismo, e a decisão de ir mesmo assim. É ali que nasce a filosofia da cena: cair faz parte. A casca (a queda) não é fracasso, é pedágio. Joelho ralado, canela marcada e cotovelo roxo viram troféu — a prova de que você tentou.</p>
+              <p>Depois vem a repetição obsessiva. Horas na mesma manobra, o mesmo movimento, o mesmo tombo, até o corpo aprender sozinho. Ninguém acerta um truque por sorte; acerta por teimosia. Essa persistência atravessa a vida do skatista e vira jeito de encarar tudo.</p>
+              <p>E tem a quebrada. O rolê é coletivo: a galera vibra junto quando alguém "manda", grita, filma, comemora como se fosse gol de copa. No concreto não importa de onde você vem — importa se você cola no próximo rolê. Pra muita gente, a pista é terapia, escape e casa ao mesmo tempo.</p>
+            </div>
+            <div class="pullquote">"A GENTE CAI PRA SABER O TAMANHO DA VONTADE DE LEVANTAR."</div>
+          </div>
+          <span class="folio">03</span>
+          <span class="kicker-tab" style="color:#000">ROLÊ · VIVÊNCIAS</span>
+        </div>
+
+        <!-- FACE 4 · ESTILO DE VIDA -->
+        <div class="face back">
+          <div class="page p-life">
+            <div class="eyebrow" style="color:#000">MODO DE VIDA</div>
+            <h2 class="huge megatitle">O ROLÊ<br>NÃO PARA</h2>
+            <div class="life-grid">
+              <div class="life-card">
+                <h5>Faça você mesmo</h5>
+                <p>Cultura DIY até o osso: montar o próprio setup, construir obstáculo de madeira no quintal, filmar e editar a própria "part". Se não existe, a gente inventa.</p>
+              </div>
+              <div class="life-card">
+                <h5>A cidade é playground</h5>
+                <p>O skatista lê a arquitetura diferente: escada é gap, banco é ledge, corrimão é trilho. A rua vira parque infinito e gratuito.</p>
+              </div>
+              <div class="life-card">
+                <h5>A crew é família</h5>
+                <p>O rolê é feito em bando. A "crew" empurra, dá dica, segura a câmera e comemora junto. Amizade forjada no concreto dura.</p>
+              </div>
+              <div class="life-card">
+                <h5>Liberdade &amp; desapego</h5>
+                <p>Sem juiz, sem placar, sem uniforme obrigatório. O único chefe é a vontade. Anda quem quer, do jeito que quer, na hora que quer.</p>
+              </div>
+              <div class="life-card life-wide">
+                <h5>A rotina do sessions</h5>
+                <p>Acordou, checou o tempo, chamou a quebrada no grupo, pegou o shape e vazou. O "session" pode durar o dia inteiro: rola manobra, rola papo, rola música, rola conserto de tênis com fita. À noite, edita o clipe do dia. Repete amanhã.</p>
+              </div>
+            </div>
+          </div>
+          <span class="folio">04</span>
+          <span class="kicker-tab" style="color:#000">ROLÊ · ESTILO DE VIDA</span>
+        </div>
+      </div>
+
+      <!-- ================= LEAF 3 ================= -->
+      <div class="leaf">
+        <!-- FACE 5 · CARACTERÍSTICAS / ANATOMIA -->
+        <div class="face front">
+          <div class="page p-anat">
+            <div class="eyebrow" style="color:#000">RAIO-X</div>
+            <h2 class="huge megatitle">ANATOMIA<br>DO SKATISTA</h2>
+            <div class="anat-wrap">
+              <div>
+                <div class="trait"><span class="b">1</span><span class="t"><b>Resiliência</b><p>Cai, levanta, tenta de novo. A frustração é combustível, não freio.</p></span></div>
+                <div class="trait"><span class="b">2</span><span class="t"><b>Criatividade</b><p>Enxerga manobra onde os outros veem só um degrau. Improviso é arte.</p></span></div>
+                <div class="trait"><span class="b">3</span><span class="t"><b>Persistência</b><p>Repete o mesmo truque até o corpo decorar. Teimosia vira talento.</p></span></div>
+                <div class="trait"><span class="b">4</span><span class="t"><b>Individualidade</b><p>Estilo próprio é sagrado. Cada um manda do seu jeito, ninguém copia.</p></span></div>
+                <div class="trait"><span class="b">5</span><span class="t"><b>Coletividade</b><p>Anda sozinho, mas nunca está só. A cena se apoia e se ensina.</p></span></div>
+                <div class="trait"><span class="b">6</span><span class="t"><b>Irreverência</b><p>Questiona regra, autoridade e o "certo". Espírito anti-sistema no DNA.</p></span></div>
+              </div>
+              <div class="board-diagram">
+                <h5>O SHAPE</h5>
+                <span class="lbl" style="align-self:flex-start">▲ NOSE</span>
+                <svg viewBox="0 0 120 380" width="86">
+                  <!-- deck -->
+                  <path d="M60 6 C86 6 96 34 96 70 L96 310 C96 346 86 374 60 374 C34 374 24 346 24 310 L24 70 C24 34 34 6 60 6 Z" fill="#2b2b33" stroke="#000" stroke-width="4"/>
+                  <path d="M60 14 C82 14 90 38 90 70 L90 310 C90 342 82 366 60 366 C38 366 30 342 30 310 L30 70 C30 38 38 14 60 14 Z" fill="#3a3a45"/>
+                  <!-- bolts -->
+                  <g fill="#ffe000">
+                    <circle cx="46" cy="58" r="4"/><circle cx="74" cy="58" r="4"/>
+                    <circle cx="46" cy="86" r="4"/><circle cx="74" cy="86" r="4"/>
+                    <circle cx="46" cy="294" r="4"/><circle cx="74" cy="294" r="4"/>
+                    <circle cx="46" cy="322" r="4"/><circle cx="74" cy="322" r="4"/>
+                  </g>
+                  <!-- trucks/wheels hint -->
+                  <rect x="40" y="66" width="40" height="12" rx="3" fill="#ff2e7e" opacity=".85"/>
+                  <rect x="40" y="302" width="40" height="12" rx="3" fill="#12d8ff" opacity=".85"/>
+                </svg>
+                <span class="lbl" style="align-self:flex-end">TAIL ▼</span>
+                <div style="font-size:11.5px;line-height:1.35;margin-top:6px;font-family:'Barlow Condensed'">
+                  <b style="font-family:'Archivo Black';font-size:10.5px">LIXA</b> raspa o pé e dá aderência ·
+                  <b style="font-family:'Archivo Black';font-size:10.5px">SHAPE</b> a madeira (7 lâminas de maple) ·
+                  <b style="font-family:'Archivo Black';font-size:10.5px">TRUCKS</b> os eixos ·
+                  <b style="font-family:'Archivo Black';font-size:10.5px">RODAS</b> + <b style="font-family:'Archivo Black';font-size:10.5px">ROLAMENTOS</b> a velocidade.
+                </div>
+              </div>
+            </div>
+          </div>
+          <span class="folio">05</span>
+          <span class="kicker-tab" style="color:#000">ROLÊ · CARACTERÍSTICAS</span>
+        </div>
+
+        <!-- FACE 6 · ROUPAS -->
+        <div class="face back">
+          <div class="page p-fit">
+            <div class="eyebrow" style="color:#000">O VISUAL</div>
+            <h2 class="huge megatitle">UNIFORME<br>NÃO-OFICIAL</h2>
+            <div class="fit-lead">Aqui não é moda, é função. Cada peça nasceu de uma necessidade da rua — e virou identidade.</div>
+            <div class="fit-grid">
+              <div class="fititem"><span class="n">01</span><b>Calça larga</b><p>Baggy ou jeans folgado: liberdade pro movimento e sobra pra queda. Sarja e brim aguentam o tranco.</p></div>
+              <div class="fititem"><span class="n">02</span><b>Tênis plano</b><p>Sola vulcanizada e chata pra "sentir" a lixa. Vans, DC, Etnies, Nike SB. Surrado = usado com honra.</p></div>
+              <div class="fititem"><span class="n">03</span><b>Camiseta larga</b><p>De banda ou de marca de skate. Algodão grosso, estampa forte, gola que já rodou.</p></div>
+              <div class="fititem"><span class="n">04</span><b>Boné &amp; gorro</b><p>Boné de aba reta ou touca o ano todo. Meião alto aparecendo. Moletom e flanela pro frio.</p></div>
+            </div>
+            <div class="brands">
+              <b>MARCAS QUE MANDAM</b><br>
+              <span>Thrasher</span><span>Independent</span><span>Santa Cruz</span><span>Spitfire</span><span>Vans</span><span>Anti Hero</span>
+              <span style="border-color:var(--yellow);color:var(--yellow)">Öus</span><span style="border-color:var(--yellow);color:var(--yellow)">Drop Dead</span><span style="border-color:var(--yellow);color:var(--yellow)">Blaze</span><span style="border-color:var(--yellow);color:var(--yellow)">Qix</span><span style="border-color:var(--yellow);color:var(--yellow)">Narina</span>
+            </div>
+          </div>
+          <span class="folio">06</span>
+          <span class="kicker-tab" style="color:#fff">ROLÊ · ROUPAS</span>
+        </div>
+      </div>
+
+      <!-- ================= LEAF 4 ================= -->
+      <div class="leaf">
+        <!-- FACE 7 · MÚSICA -->
+        <div class="face front">
+          <div class="page p-music">
+            <div class="eyebrow" style="color:var(--yellow)">TRILHA SONORA</div>
+            <h2 class="huge megatitle">O SOM<br>DO ROLÊ</h2>
+            <div class="intro">Não existe rolê no silêncio. A caixinha de som é item de setup. E a trilha define a atitude: barulhenta, crua e sem pedir licença.</div>
+            <div class="genre"><b>Skate punk &amp; hardcore</b><p>Rápido, curto e furioso. A alma da cena: NOFX, Pennywise, Bad Religion, Black Flag. Energia pra mandar a linha.</p></div>
+            <div class="genre"><b>Thrash metal (raiz)</b><p>Suicidal Tendencies e a cena dos anos 80 casaram porrada com skate. Riff pesado, pé no acelerador.</p></div>
+            <div class="genre"><b>Hip-hop &amp; rap</b><p>Do Beastie Boys e Wu-Tang ao rap nacional: batida, rima e flow que embalam street. Metade dos vídeos clássicos é rap.</p></div>
+            <div class="genre"><b>Trap &amp; o som novo</b><p>A geração atual mistura trap, lo-fi e punk. A cena nunca fica presa a um único ritmo.</p></div>
+            <div class="playlist">
+              <h5>PLAYLIST DO SESSION</h5>
+              <div class="track"><span>Pennywise — Bro Hymn</span><span>PUNK</span></div>
+              <div class="track"><span>Suicidal Tendencies — Institutionalized</span><span>THRASH</span></div>
+              <div class="track"><span>Beastie Boys — Sabotage</span><span>HIP-HOP</span></div>
+              <div class="track"><span>Racionais MC's — Vida Loka</span><span>RAP BR</span></div>
+              <div class="track"><span>Ramones — Blitzkrieg Bop</span><span>PUNK</span></div>
+            </div>
+          </div>
+          <span class="folio">07</span>
+          <span class="kicker-tab" style="color:#fff">ROLÊ · MÚSICA</span>
+        </div>
+
+        <!-- FACE 8 · TERRITÓRIOS -->
+        <div class="face back">
+          <div class="page p-spot">
+            <div class="eyebrow" style="color:var(--cyan)">TERRITÓRIOS</div>
+            <h2 class="huge megatitle">MAPA DA<br>QUEBRADA</h2>
+            <div class="sub">onde o concreto vira pista</div>
+            <div class="spot-grid">
+              <div class="spotcard"><b>Praças &amp; largos</b><p>O QG do street. Piso liso, bancos e escadas: escola a céu aberto onde todo mundo aprende.</p></div>
+              <div class="spotcard"><b>Escadarias &amp; corrimãos</b><p>Sets de degraus e rails. Território de manobra grande: saltar o gap, encaixar o grind.</p></div>
+              <div class="spotcard"><b>Marquises &amp; bordas</b><p>Beirada de calçada e mureta viram ledge pra slides e grinds. O spot improvisado da cidade.</p></div>
+              <div class="spotcard"><b>Pista / skatep, bowl</b><p>Curvas, transições e bowls de concreto. Velocidade, air e vertical. Casa do estilo pool.</p></div>
+              <div class="spotcard"><b>Mini-ramp &amp; vert</b><p>Half-pipe pequeno ou a rampa gigante. Vai-e-vem de parede a parede, manobra no ar.</p></div>
+              <div class="spotcard"><b>Spot secreto (DIY)</b><p>Obstáculo construído pela própria galera embaixo do viaduto. Concreto na marra.</p></div>
+            </div>
+            <div class="legend">
+              <b>SPOTS LENDÁRIOS</b><br>
+              <span class="pin">Roosevelt · SP</span><span class="pin">Vão do MASP</span><span class="pin">Praça XV</span>
+              <span class="pin">MACBA · Barcelona</span><span class="pin">Love Park · Filadélfia</span><span class="pin">Southbank · Londres</span>
+            </div>
+          </div>
+          <span class="folio">08</span>
+          <span class="kicker-tab" style="color:#fff">ROLÊ · TERRITÓRIOS</span>
+        </div>
+      </div>
+
+      <!-- ================= LEAF 5 ================= -->
+      <div class="leaf">
+        <!-- FACE 9 · GÍRIAS -->
+        <div class="face front">
+          <div class="page p-slang">
+            <div class="eyebrow" style="color:var(--yellow)">DIALETO DA CENA</div>
+            <h2 class="huge megatitle">DECIFRA<br>AÍ</h2>
+            <div class="note">se você não manja essas, tá na hora de colar mais no rolê</div>
+            <div class="dict">
+              <div class="term"><b>Rolê</b> <i>subs.</i><p>A sessão, o passeio, o encontro pra andar. "Bora pro rolê?"</p></div>
+              <div class="term"><b>Mandar</b> <i>verbo</i><p>Executar bem uma manobra. "Mandou bonito!"</p></div>
+              <div class="term"><b>Casca</b> <i>subs.</i><p>A queda, o tombo. Feridas de casca são medalhas.</p></div>
+              <div class="term"><b>Shape</b> <i>subs.</i><p>A madeira, o deck do skate.</p></div>
+              <div class="term"><b>Lixa</b> <i>subs.</i><p>A fita adesiva áspera que cobre o shape.</p></div>
+              <div class="term"><b>Truck</b> <i>subs.</i><p>O eixo de metal que segura as rodas.</p></div>
+              <div class="term"><b>Drop</b> <i>subs.</i><p>Descer da borda da pista pra dentro.</p></div>
+              <div class="term"><b>Colar</b> <i>verbo</i><p>Aparecer, comparecer no spot. "Cola lá!"</p></div>
+              <div class="term"><b>Grind</b> <i>subs.</i><p>Deslizar sobre o truck numa borda ou corrimão.</p></div>
+              <div class="term"><b>Slide</b> <i>subs.</i><p>Deslizar sobre o shape numa superfície.</p></div>
+              <div class="term"><b>Manual</b> <i>subs.</i><p>Equilibrar-se só nas rodas de trás, tipo empinar.</p></div>
+              <div class="term"><b>Vazar</b> <i>verbo</i><p>Ir embora, cair fora. "Bora vazar."</p></div>
+            </div>
+          </div>
+          <span class="folio">09</span>
+          <span class="kicker-tab" style="color:#fff">ROLÊ · GÍRIAS</span>
+        </div>
+
+        <!-- FACE 10 · MANOBRAS -->
+        <div class="face back">
+          <div class="page p-trick">
+            <div class="eyebrow" style="color:#000">ESCOLA DE MANOBRA</div>
+            <h2 class="huge megatitle">APRENDE<br>O OLLIE</h2>
+            <div class="lead">É o pulo. A manobra-mãe: sem ollie não tem flip, não tem grind, não tem nada. Toda a base começa aqui.</div>
+            <div class="steps">
+              <div class="step"><span class="sn">1</span><b>Posição</b><p>Pé de trás na ponta do tail, pé da frente no meio do shape. Joelhos dobrados.</p></div>
+              <div class="step"><span class="sn">2</span><b>Estala o tail</b><p>Bate o tail no chão com força ("snap"). Esse estalo lança o skate pra cima.</p></div>
+              <div class="step"><span class="sn">3</span><b>Desliza o pé</b><p>Raspa o pé da frente em direção ao nose pra nivelar o skate no ar.</p></div>
+              <div class="step"><span class="sn">4</span><b>Aterrissa</b><p>Cai sobre os parafusos, joelhos dobrados pra absorver. Rola e comemora.</p></div>
+            </div>
+            <div class="tricklist">
+              <b>DEPOIS DO OLLIE, VEM:</b><br>
+              <span>Shove-it</span><span>Kickflip</span><span>Heelflip</span><span>50-50</span><span>Boardslide</span><span>Manual</span><span>Tailslide</span><span>Pop shove-it</span>
+            </div>
+          </div>
+          <span class="folio">10</span>
+          <span class="kicker-tab" style="color:#000">ROLÊ · MANOBRAS</span>
+        </div>
+      </div>
+
+      <!-- ================= LEAF 6 ================= -->
+      <div class="leaf">
+        <!-- FACE 11 · ENTREVISTA / COMUNIDADE -->
+        <div class="face front">
+          <div class="page p-int">
+            <div class="eyebrow" style="color:var(--yellow)">PAPO RETO</div>
+            <h2 class="huge megatitle">A RUA<br>ENSINA</h2>
+            <div class="who">ENTREVISTA · <b>"Zói" Menezes</b>, 24, skatista de quebrada &amp; construtora de spots DIY</div>
+            <div class="qa"><p class="q">O que o skate te deu?</p><p class="a">"Paciência e coragem no mesmo pacote. Aprendi a apanhar do chão sorrindo. Isso serve pra vida toda, não só pra pista."</p></div>
+            <div class="qa"><p class="q">Skate é competição ou cultura?</p><p class="a">"É cultura primeiro. Virou esporte olímpico e tá lindo ver a molecada representando — mas a raiz é a rua, a amizade, o clipe caseiro. Ninguém começa pensando em pódio, começa querendo pertencer."</p></div>
+            <div class="qa"><p class="q">E quem quer começar?</p><p class="a">"Pega qualquer shape, cola num rolê e não tem vergonha de cair. A cena acolhe quem tem vontade."</p></div>
+            <div class="comm">
+              <h5>A CENA MUDOU</h5>
+              <p>O skate deixou de ser bolha: hoje tem meninas dominando os picos, coletivos de periferia construindo as próprias pistas e a manobra entrou até nas Olimpíadas (estreia em Tóquio 2020). Mas o coração continua o mesmo — inclusão, resistência e liberdade sobre quatro rodas. Skate é de quem anda.</p>
+            </div>
+          </div>
+          <span class="folio">11</span>
+          <span class="kicker-tab" style="color:#fff">ROLÊ · ENTREVISTA</span>
+        </div>
+
+        <!-- FACE 12 · CONTRACAPA -->
+        <div class="face back">
+          <div class="page p-back">
+            <div class="inner">
+              <div class="eyebrow" style="color:var(--pink)">A ÚLTIMA PALAVRA</div>
+              <div class="manifesto" style="margin-top:14px">
+                A RUA É <span>NOSSA</span>,<br>
+                O MEDO É <em>TEMPORÁRIO</em>,<br>
+                A <span>CASCA</span> SARA,<br>
+                O ESTILO É <em>ETERNO.</em>
+              </div>
+              <p class="marker" style="color:var(--cyan); font-size:22px; margin-top:16px; transform:rotate(-2deg)">pega o shape e vaza. 🛹</p>
+
+              <div class="credits">
+                <b>EXPEDIENTE</b><br>
+                ROLÊ · Revista Digital da Cultura Skate — Edição 01 "Geração Concreto".<br>
+                Um livro criado por <b style="color:#fff">João Vitor Lovato, Samuel Franco, Julia e Naiane</b> — <b style="color:#fff">Turma 222</b>.<br>
+                Direção de arte, texto, diagramação e ilustrações vetoriais em código pela turma.
+                Fontes: Anton, Archivo Black, Bebas Neue, Bangers, Barlow Condensed.<br>
+                Publicação independente &amp; sem fins lucrativos — feita por quem anda, pra quem anda.
+                <div class="cc-bottom">
+                  <span class="barcode"></span>
+                  <span class="stamp">FIM · ROLÊ Nº01</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <span class="folio" style="color:#fff;opacity:.6">12</span>
+        </div>
+      </div>
+
+    </div><!-- /#book -->
+  </div><!-- /#stage -->
+</div><!-- /#stage-wrap -->
+
+<div class="nav">
+  <button id="prev" aria-label="Página anterior">◄ Voltar</button>
+  <div class="progress-wrap">
+    <div class="lab" id="plabel">CAPA</div>
+    <div class="progress"><i id="pbar"></i></div>
+  </div>
+  <button id="next" aria-label="Próxima página">Virar ►</button>
+</div>
+
+<script>
+(function(){
+  var leaves = Array.prototype.slice.call(document.querySelectorAll('.leaf'));
+  var total  = leaves.length;          // 6 folhas = 12 páginas
+  var current = 0;                     // quantas folhas já viradas
+  var prevBtn = document.getElementById('prev');
+  var nextBtn = document.getElementById('next');
+  var bar     = document.getElementById('pbar');
+  var label   = document.getElementById('plabel');
+
+  var settleTimer = null;
+  function updateZ(){
+    leaves.forEach(function(leaf,i){
+      leaf.style.zIndex = leaf.classList.contains('flipped') ? (i+1) : (total - i);
+    });
+  }
+  function updateLabels(){
+    bar.style.width = (current/total*100) + '%';
+    if(current===0)            label.textContent = 'CAPA';
+    else if(current===total)   label.textContent = 'CONTRACAPA';
+    else                       label.textContent = 'PÁG. ' + (current*2) + '–' + (current*2+1);
+    prevBtn.disabled = (current===0);
+    nextBtn.disabled = (current===total);
+  }
+  function render(){ updateZ(); updateLabels(); }
+  // mantém a folha que está virando SEMPRE por cima durante a animação,
+  // e só reorganiza o empilhamento (z-index) quando o giro termina.
+  function settle(leaf){
+    leaf.style.zIndex = 999;
+    updateLabels();
+    if(settleTimer) clearTimeout(settleTimer);
+    settleTimer = setTimeout(updateZ, 1120);
+  }
+  function next(){
+    if(current>=total) return;
+    var leaf = leaves[current];
+    leaf.classList.add('flipped');
+    current++;
+    settle(leaf);
+  }
+  function prev(){
+    if(current<=0) return;
+    current--;
+    var leaf = leaves[current];
+    leaf.classList.remove('flipped');
+    settle(leaf);
+  }
+
+  // clique nas faces
+  leaves.forEach(function(leaf){
+    var f = leaf.querySelector('.front');
+    var b = leaf.querySelector('.back');
+    if(f) f.addEventListener('click', next);
+    if(b) b.addEventListener('click', prev);
+  });
+  nextBtn.addEventListener('click', next);
+  prevBtn.addEventListener('click', prev);
+  document.addEventListener('keydown', function(e){
+    if(e.key==='ArrowRight' || e.key===' ') { next(); }
+    if(e.key==='ArrowLeft') { prev(); }
+  });
+
+  // escala responsiva pra caber na tela
+  var stage = document.getElementById('stage');
+  var BW = 1000, BH = 680;
+  function fit(){
+    var availW = window.innerWidth - 30;
+    var availH = window.innerHeight - 150;
+    var s = Math.min(availW/BW, availH/BH, 1.25);
+    if(s < 0.2) s = 0.2;
+    stage.style.transform = 'scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit);
+
+  fit();
+  render();
+})();
+</script>
+</body>
+</html>
